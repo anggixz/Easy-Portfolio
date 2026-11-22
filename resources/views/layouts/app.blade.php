@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@yield('title', $settings['site_name'] ?? 'Portfolio | Full Stack Engineer')</title>
+    <meta name="description" content="@yield('meta_description', $settings['meta_description'] ?? 'Portfolio of a high-performance Full Stack Engineer.')">
+    
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="bg-zinc-950 text-zinc-100 antialiased selection:bg-emerald-500 selection:text-zinc-950 min-h-screen flex flex-col relative overflow-x-clip">
+
+    <!-- Top Reading Scroll Progress Bar -->
+    <div id="scroll-progress" class="fixed top-0 left-0 right-0 z-[60] h-[3px] bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-300 origin-left scale-x-0 transition-transform duration-75 ease-out shadow-sm shadow-emerald-500/50"></div>
+
+    <!-- Active Dynamic Fluid Ambient Glowing Orbs -->
+    <div class="glow-orb glow-orb-1"></div>
+    <div class="glow-orb glow-orb-2"></div>
+    <div class="glow-orb glow-orb-3"></div>
+    
+    <!-- Tuned Dot Grid Texture (Subtle & Darkened) -->
+    <div class="pointer-events-none fixed inset-0 z-0 bg-dot-pattern opacity-60"></div>
+
+    <!-- Navigation Header -->
+    <header class="sticky top-0 z-50 w-full border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur-md transition-all">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand / Logo -->
+            <a href="{{ route('portfolio.home') }}" class="group flex items-center gap-2.5 font-bold tracking-tight text-white hover:text-zinc-200 transition-colors">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200 group-hover:border-emerald-500/50 group-hover:shadow-sm group-hover:shadow-emerald-500/20 transition-all duration-300">
+                    <x-lucide-terminal class="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform duration-300" />
+                </span>
+                <span class="text-sm sm:text-base font-semibold tracking-wide max-w-[170px] sm:max-w-none truncate">
+                    {{ Str::before($settings['site_name'] ?? 'Engineer', '|') }}
+                </span>
+            </a>
+
+            <!-- Nav Links Desktop -->
+            <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-zinc-400">
+                <a href="{{ route('portfolio.home') }}#projects" class="px-3.5 py-1.5 rounded-lg hover:text-white hover:bg-zinc-900/80 transition-all duration-200">Projects</a>
+                <a href="{{ route('portfolio.home') }}#experience" class="px-3.5 py-1.5 rounded-lg hover:text-white hover:bg-zinc-900/80 transition-all duration-200">Experience</a>
+                <a href="{{ route('portfolio.home') }}#skills" class="px-3.5 py-1.5 rounded-lg hover:text-white hover:bg-zinc-900/80 transition-all duration-200">Skills</a>
+                <a href="{{ route('portfolio.home') }}#contact" class="px-3.5 py-1.5 rounded-lg hover:text-white hover:bg-zinc-900/80 transition-all duration-200">Contact</a>
+            </nav>
+
+            <!-- Action CTA -->
+            <div class="flex items-center gap-3">
+                <a href="{{ route('portfolio.home') }}#contact" class="group relative inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg bg-zinc-100 text-zinc-950 hover:bg-white hover:shadow-md hover:shadow-white/10 active:scale-95 transition-all duration-200">
+                    <span>Get In Touch</span>
+                    <x-lucide-arrow-right class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform duration-200" />
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="relative z-10 flex-grow">
+        @yield('content')
+    </main>
+
+    <!-- Global High-Craft Footer -->
+    <footer class="border-t border-zinc-900 bg-zinc-950/80 backdrop-blur-md relative z-10 pt-16 pb-12 text-sm text-zinc-400">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+            <!-- Top Footer Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
+                <!-- Col 1: Identity & Engineering Philosophy -->
+                <div class="md:col-span-6 space-y-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 border border-zinc-800 text-emerald-400">
+                            <x-lucide-terminal class="w-4 h-4" />
+                        </span>
+                        <span class="font-bold tracking-tight text-white text-base">
+                            {{ $settings['site_tagline'] ?? ($settings['owner_name'] ?? 'Anggi Setia Anggara') }}
+                        </span>
+                    </div>
+                    <p class="text-zinc-400 text-xs sm:text-sm leading-relaxed max-w-md">
+                        {{ $settings['site_footer_bio'] ?? 'Full Stack Software Engineer committed to clean architecture, high throughput performance, and human-centered design craft.' }}
+                    </p>
+                </div>
+
+                <!-- Col 2: Navigation Index -->
+                <div class="md:col-span-3 space-y-3">
+                    <div class="text-xs font-mono uppercase tracking-wider text-zinc-300 font-semibold">Navigation</div>
+                    <ul class="space-y-1 text-xs font-mono">
+                        <li>
+                            <a href="{{ route('portfolio.home') }}#projects" class="hover:text-emerald-400 transition-colors flex items-center gap-2 py-1.5">
+                                <x-lucide-folder-git-2 class="w-3.5 h-3.5 text-zinc-500" />
+                                <span>Projects Showcase</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('portfolio.home') }}#experience" class="hover:text-emerald-400 transition-colors flex items-center gap-2 py-1.5">
+                                <x-lucide-briefcase class="w-3.5 h-3.5 text-zinc-500" />
+                                <span>Career History</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('portfolio.home') }}#skills" class="hover:text-emerald-400 transition-colors flex items-center gap-2 py-1.5">
+                                <x-lucide-cpu class="w-3.5 h-3.5 text-zinc-500" />
+                                <span>Skills & Tools</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('portfolio.home') }}#contact" class="hover:text-emerald-400 transition-colors flex items-center gap-2 py-1.5">
+                                <x-lucide-mail class="w-3.5 h-3.5 text-zinc-500" />
+                                <span>Get In Touch</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Network & Back to top -->
+                <div class="md:col-span-3 space-y-3">
+                    <div class="text-xs font-mono uppercase tracking-wider text-zinc-300 font-semibold">Connect</div>
+                    <div class="flex flex-col gap-2 text-xs font-mono">
+                        @if(isset($socialLinks) && $socialLinks->isNotEmpty())
+                            @foreach($socialLinks as $link)
+                                <a href="{{ $link->url }}" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors flex items-center gap-2.5 p-2.5 rounded-lg bg-zinc-900/40 border border-zinc-800/80 hover:border-zinc-700 min-h-[38px]">
+                                    {!! $link->getIconHtml('w-4 h-4 text-zinc-400') !!}
+                                    <span>{{ $link->platform }}</span>
+                                </a>
+                            @endforeach
+                        @endif
+                        <a href="#" class="hover:text-white transition-colors flex items-center justify-between p-2.5 rounded-lg bg-zinc-900/40 border border-zinc-800/80 hover:border-zinc-700 group min-h-[38px]">
+                            <span class="flex items-center gap-2">
+                                <x-lucide-arrow-up class="w-4 h-4 text-emerald-400 group-hover:-translate-y-0.5 transition-transform" />
+                                <span>Back to Top</span>
+                            </span>
+                            <span class="text-xs text-zinc-500 font-mono">Top</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Sub-Footer Bar -->
+            <div class="pt-8 border-t border-zinc-900/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-500">
+                <div>
+                    <span>Built with Laravel & Tailwind CSS by Anggi Setia Anggara</span>
+                </div>
+                <div class="flex items-center gap-4 text-zinc-600">
+                    <span>&copy; {{ date('Y') }} All rights reserved</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
