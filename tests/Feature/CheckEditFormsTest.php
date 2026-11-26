@@ -75,6 +75,40 @@ class CheckEditFormsTest extends TestCase
                 'key' => 'profile_photo',
                 'value' => 'settings/avatar.png',
             ]);
+
+        $accentColor = Setting::create([
+            'key' => 'accent_color',
+            'value' => '#3b82f6',
+            'type' => 'color',
+            'group' => 'general',
+        ]);
+
+        Livewire::actingAs($admin)
+            ->test(ManageSettings::class)
+            ->mountTableAction('edit', $accentColor)
+            ->assertTableActionDataSet([
+                'key' => 'accent_color',
+                'value' => '#3b82f6',
+                'type' => 'color',
+                'group' => 'general',
+            ]);
+
+        $navbarIcon = Setting::create([
+            'key' => 'navbar_icon',
+            'value' => 'rocket',
+            'type' => 'icon',
+            'group' => 'general',
+        ]);
+
+        Livewire::actingAs($admin)
+            ->test(ManageSettings::class)
+            ->mountTableAction('edit', $navbarIcon)
+            ->assertTableActionDataSet([
+                'key' => 'navbar_icon',
+                'value' => 'rocket',
+                'type' => 'icon',
+                'group' => 'general',
+            ]);
     }
 
     public function test_check_skills_and_categories_edit_form(): void
