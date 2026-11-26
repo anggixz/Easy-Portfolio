@@ -34,12 +34,12 @@ Engineered with **Laravel 12**, **Tailwind CSS v4**, and **Filament PHP v5**, Ea
 
 ## Architectural Highlights
 
-- **Aesthetic Precision:** Pure dark zinc palette (`#09090b`), fluid multi-layered ambient glowing orbs, customized thin scrollbar, and live scroll-progress reading bar.
+- **Aesthetic Precision:** Pure dark zinc palette (`#09090b`), runtime-configurable accent color (`accent_color` via Color Picker), fluid multi-layered ambient glowing orbs, accent-matched thin scrollbar, and live scroll-progress reading bar.
 - **Persistent Motion Engine:** Guaranteed animation execution that bypasses OS `prefers-reduced-motion` suppression so all ambient lights and scroll reveals remain visually dynamic.
 - **Dual-Delivery Contact System:** Inquiries are guaranteed to persist in the database first, then conditionally dispatched via dynamic SMTP or hosting native `mail()` / Sendmail without ever dropping user messages or crashing on network timeouts.
-- **Dynamic Content Administration:** 100% database-driven portfolio powered by Filament PHP v5. Manage projects, skills, career history, profile photo, location, contact credentials, and icon-backed social channels in real time.
+- **Dynamic Content Administration:** 100% database-driven portfolio powered by Filament PHP v5. Manage projects, skills (with searchable Lucide Icon Selector), career history, profile photo, location, navbar branding (`navbar_title`, `navbar_icon`), accent color, contact credentials, and icon-backed social channels in real time.
 - **Comprehensive Case Studies:** Deep technical case studies rendered from Markdown (context, architectural approaches, quantitative outcomes), repository links, live demos, and responsive visual galleries.
-- **Offset-Aware Smooth Scrolling:** Custom JavaScript engine combined with `overflow-x: clip` eliminates Chrome Desktop scroll glitches and ensures seamless navigation with sticky header compensation.
+- **Mobile-First Navigation & Smooth Scrolling:** Responsive mobile navigation drawer, floating Back-to-Top button, and custom JavaScript smooth-scroll engine combined with `overflow-x: clip` for seamless sticky-header compensation.
 
 ---
 
@@ -124,16 +124,16 @@ sequenceDiagram
 | **Styling** | Tailwind CSS | `^4.0` | Native `@theme` engine, Vite integration, zero runtime overhead |
 | **Iconography** | Blade Lucide Icons | Latest | Server-rendered SVG icons with safe fallback mechanisms |
 | **Database** | MySQL / MariaDB | `^8.0` | Relational storage with composite indexing and foreign key constraints |
-| **Asset Pipeline** | Vite | `^7.0` | High-speed ESM bundler producing optimized production bundles (~12.8 KB CSS gzip) |
+| **Asset Pipeline** | Vite | `^7.0` | High-speed ESM bundler producing optimized production bundles (~9.37 KB CSS gzip) |
 | **Mail Engine** | Symfony Mailer | Runtime | Dual-mode dynamic transport supporting SMTP and PHP `mail()` / Sendmail |
 
 ---
 
 ## Core Capabilities
 
-### 1. Dynamic Identity & Hero Profile
-- High-resolution profile avatar with interactive hover filter (Color to Grayscale transition).
-- Live editable headline and location subtitle directly managed via the Admin Panel (`site_tagline`, `site_location`).
+### 1. Dynamic Identity, Branding & Theme
+- Full-bleed profile avatar with hover zoom and a 1-second grayscale-to-color pulse transition.
+- Live editable site title (`site_name`), navbar brand (`navbar_title`, `navbar_icon`), hero headline (`site_tagline`), location subtitle (`site_location`), and theme accent color (`accent_color` Color Picker) managed via the Admin Panel.
 - Real-time quantitative metric badges (Production Experience, Projects Completed, Performance Mindset).
 
 ### 2. Bento-Grid Project Showcases & Technical Case Studies
@@ -142,7 +142,7 @@ sequenceDiagram
 
 ### 3. Career Timeline & Categorized Skills
 - Chronological work history displaying roles, companies, dates, and detailed contribution summaries.
-- Categorized skill matrices spanning Core Languages, Frameworks, Database & Infrastructure, and Architecture & Tools.
+- Categorized skill matrices spanning Core Languages, Frameworks, Database & Infrastructure, and Architecture & Tools, with a searchable Lucide Icon Selector and dynamic SVG icon rendering.
 
 ### 4. Icon-Driven Social Media Hub
 - Add, update, reorder, or toggle social media platforms (GitHub, LinkedIn, Instagram, X/Twitter, YouTube, Discord, Telegram, etc.) via Filament.
@@ -171,7 +171,8 @@ Easy-Portfolio/
 │   ├── Mail/                     # Contact Mailable Classes
 │   ├── Models/                   # Eloquent Models (Project, Setting, SocialLink, Inquiry)
 │   ├── Providers/                # App & Filament Panel Providers
-│   └── Services/                 # Business logic & runtime mail configuration
+│   ├── Services/                 # Business logic & runtime mail configuration
+│   └── Support/                  # Reusable helpers (LucideIconHelper)
 ├── database/
 │   ├── migrations/               # Database schema definitions
 │   └── seeders/                  # Production & sample data seeders
@@ -286,7 +287,7 @@ Password: password123
 
 ## Automated Testing
 
-Easy-Portfolio includes a comprehensive 23-test suite covering public pages, admin authorization, edit form validations across all resources, OWASP security protections, and fail-safe contact inquiries:
+Easy-Portfolio includes a comprehensive 28-test suite covering public pages, admin authorization, edit form validations across all resources, dynamic theming/icons, OWASP security protections, and fail-safe contact inquiries:
 
 ```bash
 php artisan test
@@ -319,6 +320,11 @@ php artisan test
   ✓ the project case study page returns successful response
   ✓ contact form submission creates inquiry
   ✓ footer bio renders dynamically from settings
+  ✓ skills render configured lucide icons with fallback
+  ✓ site name renders purely without extra suffix or truncation
+  ✓ accent color setting applies custom css variables
+  ✓ navbar title renders independently from site name
+  ✓ navbar icon renders from settings
 
    PASS  Tests\Feature\SecurityAuditTest
   ✓ security headers are present
@@ -326,7 +332,7 @@ php artisan test
   ✓ contact form sanitizes crlf characters
   ✓ contact form rate limiting enforced
 
-  Tests:    23 passed (99 assertions)
+  Tests:    28 passed (129 assertions)
   Duration: 3.86s
 ```
 

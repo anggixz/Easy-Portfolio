@@ -34,12 +34,12 @@ Dibangun menggunakan fondasi **Laravel 12**, **Tailwind CSS v4**, dan **Filament
 
 ## Keunggulan & Arsitektur Utama
 
-- **Estetika Presisi:** Palet warna gelap zinc (`#09090b`), bola cahaya ambient dinamis (*glow orbs*) multi-layer, scrollbar kustom ramping, serta bar indikator membaca (*scroll-progress*).
+- **Estetika Presisi:** Palet warna gelap zinc (`#09090b`), warna aksen dinamis (`accent_color` via Color Picker), bola cahaya ambient dinamis (*glow orbs*) multi-layer, scrollbar kustom yang mengikuti warna aksen, serta bar indikator membaca (*scroll-progress*).
 - **Animasi Persisten:** Efek visual dan transisi dirancang untuk mem-bypass pembatasan `prefers-reduced-motion` OS, memastikan elemen cahaya dan *scroll reveal* tetap aktif secara visual di semua perangkat.
 - **Sistem Pengiriman Kontak Fail-Safe:** Setiap pesan kontak masuk dipastikan **tersimpan di database terlebih dahulu sebagai cadangan permanen**, kemudian dikirimkan ke email pemilik via SMTP atau PHP `mail()` / Sendmail hosting cPanel tanpa risiko kehilangan pesan atau kendala *timeout*.
-- **Manajemen Konten 100% Dinamis:** Ditenagai penuh oleh Filament PHP v5. Seluruh proyek, keahlian (*skills*), garis waktu karier, foto profil, teks lokasi, kredensial email, serta ikon media sosial dapat dikelola secara instan dari panel admin.
+- **Manajemen Konten 100% Dinamis:** Ditenagai penuh oleh Filament PHP v5. Seluruh proyek, keahlian (*skills* dengan *Lucide Icon Selector*), garis waktu karier, foto profil, teks lokasi, branding navbar (`navbar_title`, `navbar_icon`), warna aksen, kredensial email, serta ikon media sosial dapat dikelola secara instan dari panel admin.
 - **Studi Kasus Teknis Lengkap:** Showcase proyek dilengkapi format studi kasus mendalam berbasis Markdown (konteks masalah, pendekatan solusi arsitektur, dan metrik hasil), tautan repositori, demo langsung, serta galeri visual.
-- **Offset-Aware Smooth Scrolling:** Menggunakan engine navigasi JavaScript terpadu dengan `overflow-x: clip` untuk mengeliminasi *glitch* scroll pada Chrome Desktop dan memastikan navigasi mulus dengan kompensasi tinggi sticky header.
+- **Navigasi Mobile & Smooth Scrolling:** Dilengkapi menu drawer mobile responsif, tombol *Back to Top* mengambang di kanan bawah, serta engine scroll JavaScript dengan `overflow-x: clip` untuk navigasi mulus dengan kompensasi tinggi sticky header.
 
 ---
 
@@ -124,16 +124,16 @@ sequenceDiagram
 | **Styling** | Tailwind CSS | `^4.0` | Engine `@theme` modern, integrasi Vite, zero runtime overhead |
 | **Ikonografi** | Blade Lucide Icons | Terbaru | Perenderan ikon SVG di server dengan mekanisme *fallback* aman |
 | **Database** | MySQL / MariaDB | `^8.0` | Penyimpanan relasional dengan indeks komposit dan constraint kunci asing |
-| **Asset Pipeline** | Vite | `^7.0` | Bundler ESM ultra-cepat menghasilkan bundle produksi teroptimasi (~12.8 KB CSS gzip) |
+| **Asset Pipeline** | Vite | `^7.0` | Bundler ESM ultra-cepat menghasilkan bundle produksi teroptimasi (~9.37 KB CSS gzip) |
 | **Mail Engine** | Symfony Mailer | Runtime | Transport dual-mode yang mendukung SMTP dan PHP `mail()` / Sendmail |
 
 ---
 
 ## Fitur Utama
 
-### 1. Profil & Identitas Hero
-- Avatar profil beresolusi tinggi dengan interaksi hover dinamis (transisi warna ke hitam putih).
-- Judul utama dan teks lokasi di bawah nama dapat diubah sewaktu-waktu via panel admin (`site_tagline`, `site_location`).
+### 1. Profil, Identitas Hero & Tema
+- Avatar profil *full-bleed* hingga border dengan efek *zoom* halus dan animasi hitam-putih 1 detik yang kembali berwarna saat di-hover.
+- Judul situs (`site_name`), branding navbar (`navbar_title`, `navbar_icon`), nama/tagline hero (`site_tagline`), teks lokasi (`site_location`), serta warna aksen tema (`accent_color` via Color Picker) dapat diubah sewaktu-waktu via panel admin.
 - Badge metrik kuantitatif dinamis (*Production Experience*, *Projects Completed*, *Performance Mindset*).
 
 ### 2. Showcase Proyek Bento-Grid & Studi Kasus
@@ -142,7 +142,7 @@ sequenceDiagram
 
 ### 3. Riwayat Karier & Matriks Keahlian
 - Garis waktu pekerjaan (*career history*) lengkap dengan peran, nama instansi/perusahaan, rentang waktu, dan deskripsi kontribusi.
-- Matriks keahlian terstruktur: *Core Languages*, *Frameworks & Frontend*, *Database & Infrastructure*, dan *Architecture & Tools*.
+- Matriks keahlian terstruktur: *Core Languages*, *Frameworks & Frontend*, *Database & Infrastructure*, dan *Architecture & Tools*, lengkap dengan *Lucide Icon Selector* yang dapat dicari dan dirender dinamis di halaman portofolio.
 
 ### 4. Hub Media Sosial Ber-Ikon Dinamis
 - Tambah, sunting, urutkan, atau aktifkan/nonaktifkan media sosial (GitHub, LinkedIn, Instagram, X/Twitter, YouTube, Discord, Telegram, dll.) melalui Filament.
@@ -171,7 +171,8 @@ Easy-Portfolio/
 │   ├── Mail/                     # Kelas Mailable Notifikasi Kontak
 │   ├── Models/                   # Model Eloquent (Project, Setting, SocialLink, Inquiry)
 │   ├── Providers/                # Provider Aplikasi & Panel Filament
-│   └── Services/                 # Logika bisnis & konfigurasi runtime mail
+│   ├── Services/                 # Logika bisnis & konfigurasi runtime mail
+│   └── Support/                  # Helper utilitas (LucideIconHelper)
 ├── database/
 │   ├── migrations/               # Definisi skema migrasi tabel database
 │   └── seeders/                  # Data bawaan & contoh awal
@@ -286,7 +287,7 @@ Password: password123
 
 ## Pengujian Otomatis (Automated Testing)
 
-Easy-Portfolio dilengkapi rangkaian 23 pengujian otomatis (*unit & feature tests*) yang memverifikasi stabilitas halaman publik, otorisasi panel admin, form editing seluruh resource, sanitasi keamanan OWASP, dan penanganan kontak fail-safe:
+Easy-Portfolio dilengkapi rangkaian 28 pengujian otomatis (*unit & feature tests*) yang memverifikasi stabilitas halaman publik, otorisasi panel admin, form editing seluruh resource, tema/ikon dinamis, sanitasi keamanan OWASP, dan penanganan kontak fail-safe:
 
 ```bash
 php artisan test
@@ -319,6 +320,11 @@ php artisan test
   ✓ the project case study page returns successful response
   ✓ contact form submission creates inquiry
   ✓ footer bio renders dynamically from settings
+  ✓ skills render configured lucide icons with fallback
+  ✓ site name renders purely without extra suffix or truncation
+  ✓ accent color setting applies custom css variables
+  ✓ navbar title renders independently from site name
+  ✓ navbar icon renders from settings
 
    PASS  Tests\Feature\SecurityAuditTest
   ✓ security headers are present
@@ -326,7 +332,7 @@ php artisan test
   ✓ contact form sanitizes crlf characters
   ✓ contact form rate limiting enforced
 
-  Tests:    23 passed (99 assertions)
+  Tests:    28 passed (129 assertions)
   Duration: 3.86s
 ```
 
