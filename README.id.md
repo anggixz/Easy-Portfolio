@@ -195,7 +195,12 @@ Easy-Portfolio/
 
 ### Prasyarat
 
-- **PHP 8.2 atau lebih baru** (ekstensi yang wajib aktif: `pdo_mysql`, `gd`, `fileinfo`, `mbstring`, `openssl`)
+- **PHP 8.2 atau lebih baru** dengan ekstensi wajib berikut aktif:
+  - `ext-intl` *(Wajib untuk engine Filament PHP v5)*
+  - `ext-fileinfo` *(Wajib untuk Flysystem & upload gambar)*
+  - `ext-pdo_mysql` *(Konektivitas database)*
+  - `ext-gd` *(Manipulasi & optimasi gambar)*
+  - `ext-mbstring`, `ext-openssl`, `ext-bcmath`, `ext-curl`, `ext-zip`
 - **Composer 2.x**
 - **Node.js (v20+ atau v24+) & NPM**
 - **Database MySQL 8.0+ atau MariaDB 10.4+**
@@ -213,7 +218,7 @@ Easy-Portfolio/
    composer install
    ```
 
-3. **Pasang dependensi JavaScript & kompilasi aset:**
+3. **Pasang dependensi JavaScript & kompilasi aset frontend:**
    ```bash
    npm install
    npm run build
@@ -241,12 +246,17 @@ Easy-Portfolio/
    php artisan migrate --seed
    ```
 
-7. **Hubungkan Symlink Penyimpanan Publik:**
+7. **Terbitkan Aset Statis Filament Admin:**
+   ```bash
+   php artisan filament:assets
+   ```
+
+8. **Hubungkan Symlink Penyimpanan Publik:**
    ```bash
    php artisan storage:link
    ```
 
-8. **Jalankan Server Lokal:**
+9. **Jalankan Server Lokal:**
    ```bash
    # Terminal 1: Server Aplikasi Laravel
    php artisan serve
@@ -270,13 +280,13 @@ Password: password123
 ```
 
 > [!IMPORTANT]
-> Segera perbarui email dan password admin Anda setelah login pertama kali atau saat dipublikasikan ke server produksi.
+> Segera perbarui email dan password admin Anda setelah login pertama kali melalui menu **Admin Profile** di panel admin.
 
 ---
 
 ## Pengujian Otomatis (Automated Testing)
 
-Easy-Portfolio dilengkapi rangkaian tes otomatis yang memverifikasi halaman publik, otorisasi panel admin, pengiriman formulir kontak, dan pemanggilan dispatcher email:
+Easy-Portfolio dilengkapi rangkaian 23 pengujian otomatis (*unit & feature tests*) yang memverifikasi stabilitas halaman publik, otorisasi panel admin, form editing seluruh resource, sanitasi keamanan OWASP, dan penanganan kontak fail-safe:
 
 ```bash
 php artisan test
@@ -292,41 +302,126 @@ php artisan test
   ✓ admin can access projects resource
   ✓ admin can access social links resource
   ✓ social links render on portfolio homepage
+  ✓ admin can access profile page
+  ✓ admin can update name email and password
+
+   PASS  Tests\Feature\CheckEditFormsTest
+  ✓ check settings edit form
+  ✓ check skills and categories edit form
+  ✓ check categories edit form
+  ✓ check social links edit form
+  ✓ check project edit form
+  ✓ check experience edit form
+  ✓ check image fileupload handling
 
    PASS  Tests\Feature\ExampleTest
   ✓ the homepage returns a successful response
   ✓ the project case study page returns successful response
   ✓ contact form submission creates inquiry
+  ✓ footer bio renders dynamically from settings
 
-  Tests:    9 passed (18 assertions)
-  Duration: 1.42s
+   PASS  Tests\Feature\SecurityAuditTest
+  ✓ security headers are present
+  ✓ markdown strips unsafe javascript links and scripts
+  ✓ contact form sanitizes crlf characters
+  ✓ contact form rate limiting enforced
+
+  Tests:    23 passed (99 assertions)
+  Duration: 3.86s
 ```
 
 ---
 
-## Panduan Penerbitan (Deployment ke Server / Hosting)
+## Panduan Penerbitan Produksi (Deployment)
 
-Ketika mengunggah aplikasi ke VPS, cPanel, atau layanan Cloud PaaS:
+Berikut adalah panduan lengkap untuk menerbitkan Easy-Portfolio ke **cPanel (Developer/Shared Hosting)** maupun **VPS Linux**.
 
-1. **Sesuaikan Variabel Environment Produksi (`.env`):**
-   ```env
-   APP_ENV=production
-   APP_DEBUG=false
-   APP_URL=https://domainanda.com
+### 1. Deployment di Hosting cPanel (Rekomendasi Standar)
+
+#### A. Konfigurasi Document Root Domain
+Pastikan struktur folder Anda aman agar file `.env` dan source code tidak terekspos ke publik:
+1. Masuk ke cPanel > menu **Domains**.
+2. Klik **Manage** pada domain/subdomain Anda (contoh: `porto.anggixz.my.id`).
+3. Set **Document Root** langsung mengarah ke folder `public`:
+   ```text
+   porto.anggixz.my.id/public
    ```
-2. **Kompilasi Aset Produksi:**
+
+#### B. Penanganan Restriksi Hosting `DISEVAL` (Fatal error: Use of eval is forbidden)
+Banyak penyedia hosting shared/developer mematikan fungsi `eval()` di CLI PHP demi keamanan server, yang menyebabkan perintah `composer install` atau `composer update` gagal dengan pesan `Fatal error: DISEVAL`.
+
+**Solusi Praktis & Bersih:**
+1. Di komputer lokal, jalankan kompilasi aset dan dependensi:
    ```bash
    npm run build
+   composer install --no-dev --optimize-autoloader
    ```
-3. **Optimalkan Cache Bawaan Laravel:**
-   ```bash
-   php artisan config:cache
-   php artisan route:cache
-   php artisan view:cache
+2. Compress (ZIP) folder `vendor/` dan folder `public/build/` dari lokal.
+3. Upload dan ekstrak file zip tersebut langsung ke dalam direktori root project di cPanel (misal `~/porto.anggixz.my.id/`).
+
+#### C. Eksekusi Perintah Akhir di Terminal cPanel
+Masuk ke folder proyek di Terminal cPanel:
+```bash
+cd ~/porto.anggixz.my.id
+
+# 1. Konfigurasi .env produksi
+cp .env.example .env
+nano .env
+# Set APP_ENV=production, APP_DEBUG=false, APP_URL=https://porto.anggixz.my.id, dan kredensial database MySQL
+
+# 2. Generate application key
+php artisan key:generate
+
+# 3. Jalankan migrasi dan seeder awal
+php artisan migrate --seed --force
+
+# 4. TERBITKAN ASET FILAMENT (Wajib agar CSS/JS /admin tidak 404)
+php artisan filament:assets
+
+# 5. Pasang symlink storage
+php artisan storage:link
+
+# 6. Optimalkan cache performa produksi
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
+
+#### D. Pengaturan Email di cPanel
+Setelah login ke `https://domainanda.com/admin`, buka menu **Settings**:
+* **Driver `sendmail` (Bawaan cPanel):** Sangat disarankan jika tidak ingin repot setup SMTP; email formulir kontak akan langsung dikirim menggunakan mail server internal hosting.
+* **Driver `smtp`:** Masukkan host SMTP hosting cPanel Anda (`mail.domainanda.com` port `465` SSL / `587` TLS) beserta akun email dan password email domain Anda.
+
+---
+
+### 2. Deployment di VPS (Ubuntu / Debian / Nginx)
+
+1. **Arahkan Nginx root ke direktori public:**
+   ```nginx
+   server {
+       server_name domainanda.com;
+       root /var/www/easy-portfolio/public;
+       index index.php index.html;
+
+       location / {
+           try_files $uri $uri/ /index.php?$query_string;
+       }
+
+       location ~ \.php$ {
+           include snippets/fastcgi-php.conf;
+           fastcgi_pass unix:/var/run/php/php8.2-fpm.sock;
+       }
+   }
    ```
-4. **Pastikan Symlink Storage Terpasang:**
+2. **Jalankan setup produksi:**
    ```bash
+   composer install --no-dev --optimize-autoloader
+   npm run build
+   php artisan key:generate
+   php artisan migrate --seed --force
+   php artisan filament:assets
    php artisan storage:link
+   php artisan optimize
    ```
 
 ---

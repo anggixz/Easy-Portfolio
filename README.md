@@ -195,7 +195,12 @@ Easy-Portfolio/
 
 ### Prerequisites
 
-- **PHP 8.2 or higher** (Required extensions: `pdo_mysql`, `gd`, `fileinfo`, `mbstring`, `openssl`)
+- **PHP 8.2 or higher** with the following required extensions enabled:
+  - `ext-intl` *(Required by Filament PHP v5)*
+  - `ext-fileinfo` *(Required by Flysystem & image uploads)*
+  - `ext-pdo_mysql` *(Database connectivity)*
+  - `ext-gd` *(Image processing & optimization)*
+  - `ext-mbstring`, `ext-openssl`, `ext-bcmath`, `ext-curl`, `ext-zip`
 - **Composer 2.x**
 - **Node.js (v20+ or v24+) & NPM**
 - **MySQL 8.0+ or MariaDB 10.4+**
@@ -241,12 +246,17 @@ Easy-Portfolio/
    php artisan migrate --seed
    ```
 
-7. **Link public storage:**
+7. **Publish Filament Admin Assets:**
+   ```bash
+   php artisan filament:assets
+   ```
+
+8. **Link public storage:**
    ```bash
    php artisan storage:link
    ```
 
-8. **Start development servers:**
+9. **Start development servers:**
    ```bash
    # Terminal 1: Laravel Web Server
    php artisan serve
@@ -270,13 +280,13 @@ Password: password123
 ```
 
 > [!IMPORTANT]
-> Immediately update your admin credentials upon first login or deployment.
+> Immediately update your admin credentials upon first login or deployment via the **Admin Profile** page.
 
 ---
 
 ## Automated Testing
 
-Easy-Portfolio includes a test suite covering public pages, admin authorization, contact form submissions, and email dispatchers:
+Easy-Portfolio includes a comprehensive 23-test suite covering public pages, admin authorization, edit form validations across all resources, OWASP security protections, and fail-safe contact inquiries:
 
 ```bash
 php artisan test
@@ -292,41 +302,126 @@ php artisan test
   ✓ admin can access projects resource
   ✓ admin can access social links resource
   ✓ social links render on portfolio homepage
+  ✓ admin can access profile page
+  ✓ admin can update name email and password
+
+   PASS  Tests\Feature\CheckEditFormsTest
+  ✓ check settings edit form
+  ✓ check skills and categories edit form
+  ✓ check categories edit form
+  ✓ check social links edit form
+  ✓ check project edit form
+  ✓ check experience edit form
+  ✓ check image fileupload handling
 
    PASS  Tests\Feature\ExampleTest
   ✓ the homepage returns a successful response
   ✓ the project case study page returns successful response
   ✓ contact form submission creates inquiry
+  ✓ footer bio renders dynamically from settings
 
-  Tests:    9 passed (18 assertions)
-  Duration: 1.42s
+   PASS  Tests\Feature\SecurityAuditTest
+  ✓ security headers are present
+  ✓ markdown strips unsafe javascript links and scripts
+  ✓ contact form sanitizes crlf characters
+  ✓ contact form rate limiting enforced
+
+  Tests:    23 passed (99 assertions)
+  Duration: 3.86s
 ```
 
 ---
 
-## Deployment Guidelines
+## Production Deployment Guidelines
 
-When deploying to a production VPS, cPanel, or PaaS:
+Below is the complete deployment guide for **cPanel (Developer/Shared Hosting)** and **Linux VPS**.
 
-1. **Configure Production Environment (`.env`):**
-   ```env
-   APP_ENV=production
-   APP_DEBUG=false
-   APP_URL=https://yourdomain.com
+### 1. cPanel Hosting Deployment (Recommended Standard)
+
+#### A. Document Root Security Setup
+Ensure your folder architecture isolates root files like `.env` and source code from public access:
+1. Log in to cPanel > navigate to **Domains**.
+2. Click **Manage** on your domain or subdomain (e.g. `porto.anggixz.my.id`).
+3. Set **Document Root** directly pointing to the `public` folder:
+   ```text
+   porto.anggixz.my.id/public
    ```
-2. **Build Production Assets:**
+
+#### B. Handling `DISEVAL` Restrictions (Fatal error: Use of eval is forbidden)
+Many shared/developer hosting providers disable `eval()` in CLI PHP for server hardening, causing `composer install` or `composer update` to fail with a `DISEVAL` error.
+
+**Recommended Solution:**
+1. On your local machine, compile production assets and install production dependencies:
    ```bash
    npm run build
+   composer install --no-dev --optimize-autoloader
    ```
-3. **Optimize Laravel Framework Caches:**
-   ```bash
-   php artisan config:cache
-   php artisan route:cache
-   php artisan view:cache
+2. Compress (ZIP) the `vendor/` and `public/build/` directories.
+3. Upload and extract the zip file directly into the project root directory in cPanel (e.g. `~/porto.anggixz.my.id/`).
+
+#### C. Final Commands in cPanel Terminal
+In your cPanel Terminal, navigate to your project directory:
+```bash
+cd ~/porto.anggixz.my.id
+
+# 1. Production .env setup
+cp .env.example .env
+nano .env
+# Set APP_ENV=production, APP_DEBUG=false, APP_URL=https://porto.anggixz.my.id, and MySQL database credentials
+
+# 2. Generate application key
+php artisan key:generate
+
+# 3. Run database migrations and initial seeders
+php artisan migrate --seed --force
+
+# 4. PUBLISH FILAMENT ASSETS (Crucial for admin CSS/JS styling)
+php artisan filament:assets
+
+# 5. Link storage directory
+php artisan storage:link
+
+# 6. Optimize production performance
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
+
+#### D. Email Configuration in cPanel
+After logging in to `https://yourdomain.com/admin`, open the **Settings** menu:
+* **Driver `sendmail` (cPanel Default):** Recommended for zero-config email sending using cPanel's native mail server.
+* **Driver `smtp`:** Enter your cPanel SMTP details (`mail.yourdomain.com` port `465` SSL / `587` TLS) along with your domain email credentials.
+
+---
+
+### 2. VPS Deployment (Ubuntu / Debian / Nginx)
+
+1. **Configure Nginx Document Root to the public directory:**
+   ```nginx
+   server {
+       server_name yourdomain.com;
+       root /var/www/easy-portfolio/public;
+       index index.php index.html;
+
+       location / {
+           try_files $uri $uri/ /index.php?$query_string;
+       }
+
+       location ~ \.php$ {
+           include snippets/fastcgi-php.conf;
+           fastcgi_pass unix:/var/run/php/php8.2-fpm.sock;
+       }
+   }
    ```
-4. **Ensure Storage Link Exists:**
+2. **Execute production setup:**
    ```bash
+   composer install --no-dev --optimize-autoloader
+   npm run build
+   php artisan key:generate
+   php artisan migrate --seed --force
+   php artisan filament:assets
    php artisan storage:link
+   php artisan optimize
    ```
 
 ---
