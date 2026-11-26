@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\LucideIconHelper;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -24,13 +25,6 @@ class SocialLink extends Model
 
     public function getIconHtml(string $class = 'w-4 h-4', array $attributes = []): string
     {
-        try {
-            $name = strtolower(trim($this->icon ?: 'globe'));
-            $attrs = array_merge(['class' => $class], $attributes);
-            return svg('lucide-' . $name, $attrs)->toHtml();
-        } catch (\Throwable $e) {
-            $attrs = array_merge(['class' => $class], $attributes);
-            return svg('lucide-globe', $attrs)->toHtml();
-        }
+        return LucideIconHelper::renderSvg($this->icon ?: 'globe', $class, $attributes, 'globe');
     }
 }

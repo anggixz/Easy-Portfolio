@@ -47,7 +47,7 @@ class MailConfigService
 
             $fromAddress = (!empty($settings['mail_from_address'])) 
                 ? $settings['mail_from_address'] 
-                : (!empty($settings['social_email']) ? $settings['social_email'] : config('mail.from.address', 'noreply@portfolio.local'));
+                : config('mail.from.address', 'noreply@portfolio.local');
 
             $fromName = (!empty($settings['mail_from_name'])) 
                 ? $settings['mail_from_name'] 
@@ -59,7 +59,7 @@ class MailConfigService
             // Determine recipient email
             $recipient = (!empty($settings['mail_recipient_email'])) 
                 ? $settings['mail_recipient_email'] 
-                : (!empty($settings['social_email']) ? $settings['social_email'] : (User::first()?->email ?? 'admin@portfolio.local'));
+                : (User::first()?->email ?? 'admin@portfolio.local');
 
             if (!empty($recipient)) {
                 Mail::purge();

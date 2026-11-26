@@ -4,11 +4,13 @@ namespace App\Filament\Resources\Settings;
 
 use App\Filament\Resources\Settings\Pages\ManageSettings;
 use App\Models\Setting;
+use App\Support\LucideIconHelper;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -102,6 +104,17 @@ class SettingResource extends Resource
                     ->revealable()
                     ->columnSpanFull(),
 
+            $recordKey === 'accent_color' || $recordType === 'color' =>
+                ColorPicker::make('value')
+                    ->label('Accent Color')
+                    ->required()
+                    ->columnSpanFull(),
+
+            $recordKey === 'navbar_icon' || $recordType === 'icon' =>
+                LucideIconHelper::makeSelect('value', 'Lucide Icon', 'terminal')
+                    ->required()
+                    ->columnSpanFull(),
+
             default =>
                 Textarea::make('value')
                     ->label('Setting Value')
@@ -123,6 +136,8 @@ class SettingResource extends Resource
                         'image' => 'Image / File',
                         'select' => 'Dropdown Selection',
                         'password' => 'Password / Secret',
+                        'color' => 'Color Picker',
+                        'icon' => 'Icon Selector',
                     ])
                     ->required()
                     ->default('text'),
@@ -163,6 +178,25 @@ class SettingResource extends Resource
                         }
                         if ($record->key === 'mail_password' || $record->type === 'password') {
                             return '••••••••••••';
+                        }
+                        if ($record->key === 'accent_color' || $record->type === 'color') {
+                            $color = preg_match('/^#[0-9a-fA-F]{6}$/', (string) $state) ? $state : '#10b981';
+                            return new HtmlString(
+                                '<div style="display: inline-flex; align-items: center; gap: 8px;">' .
+                                '<span style="width: 20px; height: 20px; border-radius: 6px; background-color: ' . e($color) . '; border: 1px solid rgba(255,255,255,0.2); display: inline-block;"></span>' .
+                                '<span style="font-family: monospace; font-size: 12px; color: #e4e4e7;">' . e($color) . '</span>' .
+                                '</div>'
+                            );
+                        }
+                        if ($record->key === 'navbar_icon' || $record->type === 'icon') {
+                            return new HtmlString(
+                                '<div style="display: inline-flex; align-items: center; gap: 8px;">' .
+                                '<span style="display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 6px; background-color: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25); color: #10b981; flex-shrink: 0;">' .
+                                LucideIconHelper::renderSvg((string) $state, 'w-4 h-4', ['style' => 'width: 15px; height: 15px; display: block;', 'width' => 15, 'height' => 15]) .
+                                '</span>' .
+                                '<span style="font-family: monospace; font-size: 12px; color: #e4e4e7;">' . e($state) . '</span>' .
+                                '</div>'
+                            );
                         }
                         return Str::limit($state, 55);
                     })

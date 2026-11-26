@@ -150,21 +150,21 @@ class DatabaseSeeder extends Seeder
         // 6. Default Settings
         $settings = [
             'site_name' => 'Anggi Setia Anggara | Full Stack Engineer',
+            'navbar_title' => 'Anggi Setia Anggara',
             'site_tagline' => 'Anggi Setia Anggara',
-            'owner_name' => 'Anggi Setia Anggara',
             'site_location' => 'Indonesia • Available for selective contracts & opportunities',
             'profile_photo' => 'images/contoh.png',
             'site_bio' => 'Full Stack Software Engineer yang berfokus pada arsitektur sistem yang skalabel, performa tinggi, dan pengalaman antarmuka yang presisi. Berpengalaman dalam ekosistem Laravel, Tailwind CSS, dan database relasional modern tanpa kompromi kualitas.',
             'site_footer_bio' => 'Full Stack Software Engineer committed to clean architecture, high throughput performance, and human-centered design craft.',
-            'social_github' => 'https://github.com',
-            'social_linkedin' => 'https://linkedin.com',
-            'social_email' => 'contact@example.com',
             'meta_description' => 'Portofolio profesional Full Stack Software Engineer dengan keahlian khusus pada ekosistem Laravel, arsitektur web modern, dan sistem berkinerja tinggi.',
         ];
 
         foreach ($settings as $key => $val) {
             Setting::set($key, $val, 'general', 'text');
         }
+
+        Setting::set('accent_color', '#10b981', 'general', 'color');
+        Setting::set('navbar_icon', 'terminal', 'general', 'icon');
 
         // 7. Mail & SMTP Configuration
         $mailSettings = [

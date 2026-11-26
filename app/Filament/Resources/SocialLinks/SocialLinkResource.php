@@ -4,6 +4,7 @@ namespace App\Filament\Resources\SocialLinks;
 
 use App\Filament\Resources\SocialLinks\Pages\ManageSocialLinks;
 use App\Models\SocialLink;
+use App\Support\LucideIconHelper;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -72,11 +73,8 @@ class SocialLinkResource extends Resource
                     ->url()
                     ->required()
                     ->placeholder('https://...'),
-                TextInput::make('icon')
-                    ->label('Lucide Icon Name')
-                    ->required()
-                    ->default('globe')
-                    ->helperText('Name of the Lucide icon, e.g. github, linkedin, instagram, twitter, youtube, send, globe, mail'),
+                LucideIconHelper::makeSelect('icon', 'Lucide Icon', 'globe')
+                    ->required(),
                 Toggle::make('is_active')
                     ->label('Active / Visible')
                     ->default(true),

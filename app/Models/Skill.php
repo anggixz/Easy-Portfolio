@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\LucideIconHelper;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,5 +27,10 @@ class Skill extends Model
     public function projects(): BelongsToMany
     {
         return $this->belongsToMany(Project::class, 'project_skill');
+    }
+
+    public function getIconHtml(string $class = 'w-3.5 h-3.5', array $attributes = []): string
+    {
+        return LucideIconHelper::renderSvg($this->icon_name ?: 'code', $class, $attributes, 'check');
     }
 }
