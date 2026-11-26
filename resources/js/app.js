@@ -13,6 +13,49 @@ function initPortfolio() {
     window.addEventListener('scroll', updateScrollProgress, { passive: true });
     updateScrollProgress();
 
+    // 1b. Floating Back to Top Button Visibility
+    const backToTopBtn = document.getElementById('back-to-top');
+    const toggleBackToTop = () => {
+        if (!backToTopBtn) return;
+        const isVisible = window.scrollY > 300;
+        backToTopBtn.classList.toggle('opacity-100', isVisible);
+        backToTopBtn.classList.toggle('pointer-events-auto', isVisible);
+        backToTopBtn.classList.toggle('translate-y-0', isVisible);
+        backToTopBtn.classList.toggle('opacity-0', !isVisible);
+        backToTopBtn.classList.toggle('pointer-events-none', !isVisible);
+        backToTopBtn.classList.toggle('translate-y-3', !isVisible);
+    };
+
+    window.addEventListener('scroll', toggleBackToTop, { passive: true });
+    toggleBackToTop();
+
+    // 1c. Mobile Navigation Drawer Toggle
+    const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const iconOpen = document.getElementById('mobile-menu-icon-open');
+    const iconClose = document.getElementById('mobile-menu-icon-close');
+
+    if (mobileMenuToggle && mobileMenu) {
+        const closeMenu = () => {
+            mobileMenu.classList.add('hidden');
+            mobileMenuToggle.setAttribute('aria-expanded', 'false');
+            iconOpen?.classList.remove('hidden');
+            iconClose?.classList.add('hidden');
+        };
+
+        mobileMenuToggle.addEventListener('click', () => {
+            const isHidden = mobileMenu.classList.contains('hidden');
+            mobileMenu.classList.toggle('hidden', !isHidden);
+            mobileMenuToggle.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+            iconOpen?.classList.toggle('hidden', isHidden);
+            iconClose?.classList.toggle('hidden', !isHidden);
+        });
+
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', closeMenu);
+        });
+    }
+
     // 2. IntersectionObserver for Reveal on Scroll
     const revealElements = document.querySelectorAll('.reveal-on-scroll');
     

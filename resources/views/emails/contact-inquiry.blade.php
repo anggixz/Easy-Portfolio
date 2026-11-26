@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>New Portfolio Message</title>
+    @php
+        $accentColor = \App\Models\Setting::accentPalette()['500'];
+    @endphp
     <style>
         body {
             margin: 0;
@@ -35,7 +38,7 @@
             margin: 0;
             font-size: 18px;
             font-weight: 700;
-            color: #10b981;
+            color: {{ $accentColor }};
             letter-spacing: -0.02em;
         }
         .header p {
@@ -68,7 +71,7 @@
             font-weight: 500;
         }
         .meta-val a {
-            color: #10b981;
+            color: {{ $accentColor }};
             text-decoration: none;
         }
         .message-box {
@@ -94,7 +97,7 @@
         }
         .action-button {
             display: inline-block;
-            background-color: #10b981;
+            background-color: {{ $accentColor }};
             color: #09090b !important;
             font-weight: 600;
             font-size: 13px;

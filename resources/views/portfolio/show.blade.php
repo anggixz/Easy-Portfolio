@@ -4,7 +4,7 @@
 @section('meta_description', $project->summary)
 
 @section('content')
-<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20 space-y-12 animate-fade-in-up">
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 md:py-20 space-y-8 sm:space-y-12 animate-fade-in-up">
 
     <!-- Breadcrumb & Back Link (No admin link) -->
     <div class="flex items-center justify-between">
@@ -28,11 +28,11 @@
             @endif
         </div>
 
-        <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">
+        <h1 class="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">
             {{ $project->title }}
         </h1>
 
-        <p class="text-lg text-zinc-300 leading-relaxed pt-2">
+        <p class="text-base sm:text-lg text-zinc-300 leading-relaxed pt-2">
             {{ $project->summary }}
         </p>
 
@@ -65,12 +65,12 @@
     </div>
 
     <!-- Technologies Employed -->
-    <div class="p-6 rounded-2xl border border-zinc-800/80 bg-zinc-900/40 backdrop-blur-sm space-y-3">
+    <div class="p-4 sm:p-6 rounded-2xl border border-zinc-800/80 bg-zinc-900/40 backdrop-blur-sm space-y-3">
         <div class="text-xs font-mono uppercase tracking-wider text-zinc-400 font-semibold">Technologies & Infrastructure</div>
         <div class="flex flex-wrap gap-2">
             @forelse($project->skills as $skill)
                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-950 border border-zinc-800 text-xs font-mono text-zinc-200 hover:border-zinc-700 transition-colors">
-                    <x-lucide-check class="w-3 h-3 text-emerald-400" />
+                    {!! $skill->getIconHtml('w-3 h-3 text-emerald-400') !!}
                     <span>{{ $skill->name }}</span>
                 </span>
             @empty
@@ -80,7 +80,7 @@
     </div>
 
     <!-- Case Study Body -->
-    <article class="prose prose-invert max-w-none prose-zinc pt-4 space-y-6 text-zinc-300 leading-relaxed text-base border-t border-zinc-900/80">
+    <article class="prose prose-invert max-w-none prose-zinc pt-2 space-y-6 text-zinc-300 leading-relaxed text-sm sm:text-base break-words">
         @if($project->case_study)
             {!! Str::markdown($project->case_study, ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}
         @else
@@ -89,7 +89,7 @@
     </article>
 
     <!-- Bottom Navigation -->
-    <div class="pt-12 border-t border-zinc-900 flex items-center justify-between">
+    <div class="pt-8 sm:pt-12 border-t border-zinc-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <a href="{{ route('portfolio.home') }}#projects" class="group inline-flex items-center gap-2 text-sm font-semibold text-zinc-300 hover:text-white transition-colors">
             <x-lucide-arrow-left class="w-4 h-4 group-hover:-translate-x-1 transition-transform duration-200" />
             <span>Back to All Projects</span>

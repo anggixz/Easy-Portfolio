@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', $settings['site_name'] ?? 'Portfolio | Full Stack Engineer')</title>
+    <title>@yield('title', $settings['site_name'] ?? 'Portfolio')</title>
     <meta name="description" content="@yield('meta_description', $settings['meta_description'] ?? 'Portfolio of a high-performance Full Stack Engineer.')">
     
     <!-- Favicons -->
@@ -18,6 +18,22 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    @php
+        $accentPalette = \App\Models\Setting::accentPalette($settings['accent_color'] ?? null);
+    @endphp
+    <style>
+        :root {
+            --accent-color: {{ $accentPalette['500'] }};
+            --accent-rgb: {{ $accentPalette['rgb'] }};
+            --color-emerald-200: {{ $accentPalette['200'] }};
+            --color-emerald-300: {{ $accentPalette['300'] }};
+            --color-emerald-400: {{ $accentPalette['400'] }};
+            --color-emerald-500: {{ $accentPalette['500'] }};
+            --color-emerald-950: {{ $accentPalette['950'] }};
+            --color-teal-400: {{ $accentPalette['400'] }};
+        }
+    </style>
 </head>
 <body class="bg-zinc-950 text-zinc-100 antialiased selection:bg-emerald-500 selection:text-zinc-950 min-h-screen flex flex-col relative overflow-x-clip">
 
@@ -34,14 +50,14 @@
 
     <!-- Navigation Header -->
     <header class="sticky top-0 z-50 w-full border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur-md transition-all">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
             <!-- Brand / Logo -->
-            <a href="{{ route('portfolio.home') }}" class="group flex items-center gap-2.5 font-bold tracking-tight text-white hover:text-zinc-200 transition-colors">
-                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200 group-hover:border-emerald-500/50 group-hover:shadow-sm group-hover:shadow-emerald-500/20 transition-all duration-300">
-                    <x-lucide-terminal class="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform duration-300" />
+            <a href="{{ route('portfolio.home') }}" class="group flex items-center gap-2.5 font-bold tracking-tight text-white hover:text-zinc-200 transition-colors min-w-0">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200 group-hover:border-emerald-500/50 group-hover:shadow-sm group-hover:shadow-emerald-500/20 transition-all duration-300">
+                    {!! \App\Support\LucideIconHelper::renderSvg($settings['navbar_icon'] ?? 'terminal', 'w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform duration-300') !!}
                 </span>
-                <span class="text-sm sm:text-base font-semibold tracking-wide max-w-[170px] sm:max-w-none truncate">
-                    {{ Str::before($settings['site_name'] ?? 'Engineer', '|') }}
+                <span class="text-sm sm:text-base font-semibold tracking-wide truncate">
+                    {{ !empty($settings['navbar_title']) ? $settings['navbar_title'] : ($settings['site_name'] ?? 'Portfolio') }}
                 </span>
             </a>
 
@@ -53,14 +69,27 @@
                 <a href="{{ route('portfolio.home') }}#contact" class="px-3.5 py-1.5 rounded-lg hover:text-white hover:bg-zinc-900/80 transition-all duration-200">Contact</a>
             </nav>
 
-            <!-- Action CTA -->
-            <div class="flex items-center gap-3">
-                <a href="{{ route('portfolio.home') }}#contact" class="group relative inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg bg-zinc-100 text-zinc-950 hover:bg-white hover:shadow-md hover:shadow-white/10 active:scale-95 transition-all duration-200">
+            <!-- Action CTA & Mobile Menu Toggle -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <a href="{{ route('portfolio.home') }}#contact" class="group relative inline-flex items-center gap-1.5 text-xs font-semibold px-3 sm:px-4 py-2 rounded-lg bg-zinc-100 text-zinc-950 hover:bg-white hover:shadow-md hover:shadow-white/10 active:scale-95 transition-all duration-200">
                     <span>Get In Touch</span>
                     <x-lucide-arrow-right class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform duration-200" />
                 </a>
+                <button type="button" id="mobile-menu-toggle" aria-label="Toggle Navigation" aria-expanded="false" aria-controls="mobile-menu"
+                    class="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:text-white hover:border-zinc-700 transition-colors">
+                    <x-lucide-menu class="w-4 h-4" id="mobile-menu-icon-open" />
+                    <x-lucide-x class="w-4 h-4 hidden" id="mobile-menu-icon-close" />
+                </button>
             </div>
         </div>
+
+        <!-- Mobile Navigation Drawer -->
+        <nav id="mobile-menu" class="hidden md:hidden border-t border-zinc-800/80 bg-zinc-950/95 backdrop-blur-md px-4 py-3 space-y-1 text-sm font-medium text-zinc-400">
+            <a href="{{ route('portfolio.home') }}#projects" class="block px-3 py-2.5 rounded-lg hover:text-white hover:bg-zinc-900/80 transition-colors">Projects</a>
+            <a href="{{ route('portfolio.home') }}#experience" class="block px-3 py-2.5 rounded-lg hover:text-white hover:bg-zinc-900/80 transition-colors">Experience</a>
+            <a href="{{ route('portfolio.home') }}#skills" class="block px-3 py-2.5 rounded-lg hover:text-white hover:bg-zinc-900/80 transition-colors">Skills</a>
+            <a href="{{ route('portfolio.home') }}#contact" class="block px-3 py-2.5 rounded-lg hover:text-white hover:bg-zinc-900/80 transition-colors">Contact</a>
+        </nav>
     </header>
 
     <!-- Main Content Area -->
@@ -69,18 +98,18 @@
     </main>
 
     <!-- Global High-Craft Footer -->
-    <footer class="border-t border-zinc-900 bg-zinc-950/80 backdrop-blur-md relative z-10 pt-16 pb-12 text-sm text-zinc-400">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+    <footer class="border-t border-zinc-900 bg-zinc-950/80 backdrop-blur-md relative z-10 pt-12 pb-6 text-sm text-zinc-400">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <!-- Top Footer Grid -->
             <div class="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
                 <!-- Col 1: Identity & Engineering Philosophy -->
                 <div class="md:col-span-6 space-y-4">
                     <div class="flex items-center gap-2.5">
                         <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 border border-zinc-800 text-emerald-400">
-                            <x-lucide-terminal class="w-4 h-4" />
+                            {!! \App\Support\LucideIconHelper::renderSvg($settings['navbar_icon'] ?? 'terminal', 'w-4 h-4') !!}
                         </span>
                         <span class="font-bold tracking-tight text-white text-base">
-                            {{ $settings['site_tagline'] ?? ($settings['owner_name'] ?? 'Anggi Setia Anggara') }}
+                            {{ $settings['site_tagline'] ?? 'Anggi Setia Anggara' }}
                         </span>
                     </div>
                     <p class="text-zinc-400 text-xs sm:text-sm leading-relaxed max-w-md">
@@ -131,21 +160,14 @@
                                 </a>
                             @endforeach
                         @endif
-                        <a href="#" class="hover:text-white transition-colors flex items-center justify-between p-2.5 rounded-lg bg-zinc-900/40 border border-zinc-800/80 hover:border-zinc-700 group min-h-[38px]">
-                            <span class="flex items-center gap-2">
-                                <x-lucide-arrow-up class="w-4 h-4 text-emerald-400 group-hover:-translate-y-0.5 transition-transform" />
-                                <span>Back to Top</span>
-                            </span>
-                            <span class="text-xs text-zinc-500 font-mono">Top</span>
-                        </a>
                     </div>
                 </div>
             </div>
 
             <!-- Bottom Sub-Footer Bar -->
-            <div class="pt-8 border-t border-zinc-900/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-500">
+            <div class="pt-5 border-t border-zinc-900/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-xs font-mono text-zinc-500">
                 <div>
-                    <span>Built with Laravel & Tailwind CSS by Anggi Setia Anggara</span>
+                    <span>Built with Laravel &amp; Tailwind CSS by <a href="https://github.com/anggixz" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 underline-offset-4 hover:underline transition-colors">Anggixz</a></span>
                 </div>
                 <div class="flex items-center gap-4 text-zinc-600">
                     <span>&copy; {{ date('Y') }} All rights reserved</span>
@@ -153,6 +175,12 @@
             </div>
         </div>
     </footer>
+
+    <!-- Floating Back to Top Button -->
+    <a href="#top" id="back-to-top" aria-label="Back to Top" title="Back to Top"
+       class="fixed bottom-5 right-5 z-50 flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900/90 backdrop-blur-md text-zinc-300 shadow-lg hover:text-white hover:border-emerald-500/50 hover:shadow-emerald-500/15 active:scale-95 transition-all duration-300 opacity-0 pointer-events-none translate-y-3 group">
+        <x-lucide-arrow-up class="w-4 h-4 text-emerald-400 group-hover:-translate-y-0.5 transition-transform" />
+    </a>
 
 </body>
 </html>

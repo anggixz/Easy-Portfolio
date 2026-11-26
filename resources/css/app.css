@@ -31,18 +31,18 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #27272a;
+    background: var(--accent-color, #10b981);
     border-radius: 9999px;
     border: 2px solid #09090b;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #10b981;
+    background: var(--color-emerald-400, var(--accent-color, #34d399));
 }
 
 * {
     scrollbar-width: thin;
-    scrollbar-color: #27272a #09090b;
+    scrollbar-color: var(--accent-color, #10b981) #09090b;
 }
 
 /* ==========================================================================
@@ -62,7 +62,7 @@ body {
     right: -100px;
     width: 620px;
     height: 620px;
-    background: radial-gradient(circle, rgba(16, 185, 129, 0.30) 0%, rgba(16, 185, 129, 0.10) 45%, transparent 70%);
+    background: radial-gradient(circle, rgba(var(--accent-rgb, 16, 185, 129), 0.30) 0%, rgba(var(--accent-rgb, 16, 185, 129), 0.10) 45%, transparent 70%);
     animation: orbMove1 9s ease-in-out infinite alternate;
 }
 
@@ -71,7 +71,7 @@ body {
     left: -140px;
     width: 540px;
     height: 540px;
-    background: radial-gradient(circle, rgba(20, 184, 166, 0.25) 0%, rgba(13, 148, 136, 0.08) 45%, transparent 70%);
+    background: radial-gradient(circle, rgba(var(--accent-rgb, 16, 185, 129), 0.25) 0%, rgba(var(--accent-rgb, 16, 185, 129), 0.08) 45%, transparent 70%);
     animation: orbMove2 11s ease-in-out infinite alternate;
 }
 
@@ -80,7 +80,7 @@ body {
     right: 22%;
     width: 520px;
     height: 520px;
-    background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, rgba(5, 150, 105, 0.07) 45%, transparent 70%);
+    background: radial-gradient(circle, rgba(var(--accent-rgb, 16, 185, 129), 0.22) 0%, rgba(var(--accent-rgb, 16, 185, 129), 0.07) 45%, transparent 70%);
     animation: orbMove3 10s ease-in-out infinite alternate;
 }
 
@@ -168,8 +168,30 @@ body {
 
 .interactive-card:hover {
     transform: translateY(-4px);
-    border-color: rgba(16, 185, 129, 0.5);
-    box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.6), 0 0 25px -4px rgba(16, 185, 129, 0.2);
+    border-color: rgba(var(--accent-rgb, 16, 185, 129), 0.5);
+    box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.6), 0 0 25px -4px rgba(var(--accent-rgb, 16, 185, 129), 0.2);
+}
+
+/* Profile photo hover: slight zoom + 1s grayscale flash returning to color */
+@keyframes profileGrayscalePulse {
+    0% {
+        filter: grayscale(0%) contrast(1);
+    }
+    35% {
+        filter: grayscale(100%) contrast(1.2);
+    }
+    100% {
+        filter: grayscale(0%) contrast(1);
+    }
+}
+
+.profile-photo-img {
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .profile-photo-img {
+    transform: scale(1.05);
+    animation: profileGrayscalePulse 1s ease-in-out forwards;
 }
 
 /* ==========================================================================
@@ -230,5 +252,13 @@ body {
                     border-color 0.25s ease,
                     box-shadow 0.25s ease,
                     background-color 0.25s ease !important;
+    }
+
+    .profile-photo-img {
+        transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
+
+    .group:hover .profile-photo-img {
+        animation: profileGrayscalePulse 1s ease-in-out forwards !important;
     }
 }

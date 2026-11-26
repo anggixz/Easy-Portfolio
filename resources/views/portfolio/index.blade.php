@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', ($settings['site_name'] ?? 'Portfolio') . ' - Full Stack Engineer')
+@section('title', $settings['site_name'] ?? 'Portfolio')
 
 @section('content')
 <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20 sm:space-y-28 md:space-y-32 py-10 sm:py-16 md:py-24">
@@ -25,11 +25,11 @@
             <!-- Left Column: Identity, Bio, CTAs & Social Links -->
             <div class="space-y-6 flex-1 max-w-2xl animate-fade-in-up animation-delay-100">
                 <div class="space-y-3">
-                    <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white leading-[1.1]">
+                    <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white leading-[1.1]">
                         {{ $settings['site_tagline'] ?? 'Anggi Setia Anggara' }}
                     </h1>
-                    <p class="text-xs sm:text-sm font-mono text-zinc-400 flex items-center gap-2">
-                        <x-lucide-map-pin class="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+                    <p class="text-xs sm:text-sm font-mono text-zinc-400 flex items-start sm:items-center gap-2">
+                        <x-lucide-map-pin class="w-3.5 h-3.5 text-zinc-500 shrink-0 mt-0.5 sm:mt-0" />
                         <span>{{ $settings['site_location'] ?? 'Indonesia • Available for selective contracts & opportunities' }}</span>
                     </p>
                 </div>
@@ -39,19 +39,19 @@
                 </p>
 
                 <!-- CTAs & Social Links -->
-                <div class="flex flex-wrap items-center gap-4 pt-2">
-                    <a href="#projects" class="group inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-zinc-100 text-zinc-950 font-semibold text-sm hover:bg-white hover:shadow-lg hover:shadow-white/10 active:scale-95 transition-all duration-200">
+                <div class="flex flex-wrap items-center gap-3 sm:gap-4 pt-2">
+                    <a href="#projects" class="group inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-lg bg-zinc-100 text-zinc-950 font-semibold text-sm hover:bg-white hover:shadow-lg hover:shadow-white/10 active:scale-95 transition-all duration-200">
                         <span>View Projects</span>
                         <x-lucide-arrow-down class="w-4 h-4 group-hover:translate-y-0.5 transition-transform duration-200" />
                     </a>
 
-                    <a href="#contact" class="group inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-zinc-800 bg-zinc-900/60 text-zinc-200 font-medium text-sm hover:border-zinc-700 hover:bg-zinc-800/80 active:scale-95 transition-all duration-200">
+                    <a href="#contact" class="group inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-lg border border-zinc-800 bg-zinc-900/60 text-zinc-200 font-medium text-sm hover:border-zinc-700 hover:bg-zinc-800/80 active:scale-95 transition-all duration-200">
                         <x-lucide-mail class="w-4 h-4 text-zinc-400 group-hover:text-emerald-400 transition-colors" />
                         <span>Get In Touch</span>
                     </a>
 
                     @if(isset($socialLinks) && $socialLinks->isNotEmpty())
-                        <div class="flex items-center gap-2 pl-2">
+                        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:pl-2 pt-1 sm:pt-0">
                             @foreach($socialLinks as $link)
                                 <a href="{{ $link->url }}" target="_blank" rel="noopener noreferrer" class="w-10 h-10 inline-flex items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900/40 text-zinc-400 hover:text-white hover:border-zinc-700 hover:-translate-y-0.5 transition-all duration-200" title="{{ $link->platform }}">
                                     {!! $link->getIconHtml('w-5 h-5') !!}
@@ -64,19 +64,19 @@
 
             <!-- Right Column: Profile Photo (Bigger, Right Aligned) -->
             <div class="shrink-0 mx-auto lg:mx-0 group animate-fade-in-up animation-delay-200">
-                <div class="w-56 h-56 sm:w-64 sm:h-64 md:w-72 md:h-72 lg:w-80 lg:h-80 rounded-3xl overflow-hidden border border-zinc-800 bg-zinc-900/90 shadow-2xl ring-1 ring-zinc-700/50 p-1.5 transition-all duration-300 group-hover:border-zinc-700 group-hover:shadow-emerald-500/10">
+                <div class="w-56 h-56 sm:w-64 sm:h-64 md:w-72 md:h-72 lg:w-80 lg:h-80 rounded-3xl overflow-hidden border border-zinc-800 bg-zinc-900/90 shadow-2xl ring-1 ring-zinc-700/50 transition-all duration-300 group-hover:border-zinc-700 group-hover:shadow-emerald-500/10">
                     <img 
                         src="{{ !empty($settings['profile_photo']) ? (Str::startsWith($settings['profile_photo'], 'http') ? $settings['profile_photo'] : (file_exists(public_path($settings['profile_photo'])) ? asset($settings['profile_photo']) : asset('storage/' . $settings['profile_photo']))) : asset('images/contoh.png') }}" 
                         alt="{{ $settings['site_tagline'] ?? 'Anggi Setia Anggara' }}" 
                         onerror="this.onerror=null; this.src='{{ asset('images/contoh.png') }}';"
-                        class="w-full h-full object-cover object-top rounded-2xl group-hover:grayscale group-hover:contrast-125 group-hover:scale-105 transition-all duration-500"
+                        class="profile-photo-img w-full h-full object-cover object-top"
                     />
                 </div>
             </div>
         </div>
 
         <!-- Metric Counter Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-8 border-t border-zinc-900/80 animate-fade-in-up animation-delay-400">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-2 animate-fade-in-up animation-delay-400">
             <div class="p-3.5 sm:p-4 rounded-xl border border-zinc-800/80 bg-zinc-900/40 backdrop-blur-sm hover:border-zinc-700 transition-colors">
                 <div class="text-xl sm:text-2xl font-bold font-mono text-zinc-100">4+ Years</div>
                 <div class="text-[11px] sm:text-xs text-zinc-400 mt-1 uppercase tracking-wider font-mono">Production Experience</div>
@@ -103,12 +103,12 @@
             <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Key Systems & Projects</h2>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
             @foreach($featuredProjects as $index => $project)
-                <div class="interactive-card reveal-on-scroll reveal-delay-{{ min(($index + 1) * 100, 300) }} group relative rounded-2xl border border-zinc-800/80 bg-zinc-900/50 backdrop-blur-sm p-6 flex flex-col justify-between">
+                <div class="interactive-card reveal-on-scroll reveal-delay-{{ min(($index + 1) * 100, 300) }} group relative rounded-2xl border border-zinc-800/80 bg-zinc-900/50 backdrop-blur-sm p-4 sm:p-6 flex flex-col justify-between">
                     <div class="space-y-4">
                         <!-- Top Metadata & Category -->
-                        <div class="flex items-center justify-between text-xs font-mono">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
                             <span class="px-2.5 py-1 rounded-md bg-zinc-800 text-zinc-300 font-medium border border-zinc-700/60">
                                 {{ $project->category?->name ?? 'Project' }}
                             </span>
@@ -193,17 +193,17 @@
                         @endif
                     </span>
 
-                    <div class="space-y-2 p-5 rounded-xl border border-zinc-800/50 bg-zinc-900/30 backdrop-blur-sm hover:border-zinc-700/80 hover:bg-zinc-900/50 transition-all duration-200">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="space-y-2 p-4 sm:p-5 rounded-xl border border-zinc-800/50 bg-zinc-900/30 backdrop-blur-sm hover:border-zinc-700/80 hover:bg-zinc-900/50 transition-all duration-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2">
                             <h3 class="text-base sm:text-lg font-bold text-white">
                                 {{ $exp->role }} <span class="text-zinc-500 font-normal">at</span> <span class="text-emerald-400">{{ $exp->company }}</span>
                             </h3>
-                            <span class="text-xs font-mono text-zinc-500">
+                            <span class="text-xs font-mono text-zinc-500 shrink-0">
                                 {{ $exp->start_date->format('M Y') }} &mdash; {{ $exp->is_current ? 'Present' : $exp->end_date?->format('M Y') }}
                             </span>
                         </div>
 
-                        <div class="flex items-center gap-3 text-xs text-zinc-500 font-mono">
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500 font-mono">
                             <span class="flex items-center gap-1">
                                 <x-lucide-map-pin class="w-3.5 h-3.5" />
                                 {{ $exp->location }}
@@ -230,9 +230,9 @@
             <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Skills & Tools</h2>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
             @foreach($skillCategories as $index => $cat)
-                <div class="interactive-card reveal-on-scroll reveal-delay-{{ min(($index + 1) * 100, 300) }} rounded-2xl border border-zinc-800/80 bg-zinc-900/40 backdrop-blur-sm p-6 space-y-4">
+                <div class="interactive-card reveal-on-scroll reveal-delay-{{ min(($index + 1) * 100, 300) }} rounded-2xl border border-zinc-800/80 bg-zinc-900/40 backdrop-blur-sm p-4 sm:p-6 space-y-4">
                     <h3 class="text-sm font-mono uppercase tracking-wider text-zinc-300 font-semibold flex items-center gap-2">
                         <x-lucide-layers class="w-4 h-4 text-emerald-400" />
                         <span>{{ $cat->name }}</span>
@@ -242,7 +242,7 @@
                         @foreach($cat->skills as $skill)
                             <div class="flex items-center gap-2.5 p-3 rounded-lg border border-zinc-800/80 bg-zinc-950/70 hover:border-emerald-500/40 hover:bg-zinc-900/60 hover:translate-x-1 transition-all duration-200">
                                 <span class="p-1 rounded bg-zinc-800/60 text-zinc-300">
-                                    <x-lucide-check class="w-3.5 h-3.5 text-emerald-400" />
+                                    {!! $skill->getIconHtml('w-3.5 h-3.5 text-emerald-400') !!}
                                 </span>
                                 <span class="text-sm font-medium text-zinc-200">{{ $skill->name }}</span>
                             </div>
@@ -263,7 +263,7 @@
             </p>
         </div>
 
-        <div class="max-w-2xl rounded-2xl border border-zinc-800/80 bg-zinc-900/50 backdrop-blur-sm p-6 sm:p-8 hover:border-zinc-700/80 transition-colors reveal-on-scroll reveal-delay-100">
+        <div class="max-w-2xl rounded-2xl border border-zinc-800/80 bg-zinc-900/50 backdrop-blur-sm p-5 sm:p-8 hover:border-zinc-700/80 transition-colors reveal-on-scroll reveal-delay-100">
             <form action="{{ route('portfolio.contact') }}" method="POST" class="space-y-5">
                 @csrf
 
