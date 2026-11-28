@@ -80,7 +80,7 @@
     </div>
 
     <!-- Case Study Body -->
-    <article class="prose prose-invert max-w-none prose-zinc pt-2 space-y-6 text-zinc-300 leading-relaxed text-sm sm:text-base break-words">
+    <article class="prose prose-invert max-w-none prose-zinc pt-2 space-y-6 text-zinc-300 leading-relaxed text-sm sm:text-base break-words [&_img]:max-h-[520px] [&_img]:w-auto [&_img]:max-w-full [&_img]:mx-auto [&_img]:rounded-xl [&_img]:border [&_img]:border-zinc-800/80 [&_img]:shadow-lg">
         @if($project->case_study)
             {!! Str::markdown($project->case_study, ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}
         @else
