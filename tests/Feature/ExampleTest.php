@@ -154,4 +154,17 @@ class ExampleTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee($expectedSvg, false);
     }
+
+    public function test_theme_toggle_and_icons_render_on_public_pages(): void
+    {
+        $sunSvg = svg('lucide-sun', ['class' => 'w-4 h-4 text-amber-400 hidden dark:block'])->toHtml();
+        $moonSvg = svg('lucide-moon', ['class' => 'w-4 h-4 text-zinc-700 block dark:hidden'])->toHtml();
+
+        $response = $this->get('/');
+        $response->assertStatus(200);
+        $response->assertSee('id="theme-toggle"', false);
+        $response->assertSee($sunSvg, false);
+        $response->assertSee($moonSvg, false);
+        $response->assertSee("localStorage.getItem('theme')", false);
+    }
 }

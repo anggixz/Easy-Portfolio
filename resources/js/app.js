@@ -1,6 +1,29 @@
 import './bootstrap';
 
 function initPortfolio() {
+    // 0. Dark / Light Theme Toggle
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const applyThemeState = (isDark) => {
+        document.documentElement.classList.toggle('dark', isDark);
+        if (themeToggleBtn) {
+            themeToggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+            themeToggleBtn.setAttribute('title', isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode');
+            themeToggleBtn.setAttribute('aria-label', isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode');
+        }
+    };
+
+    applyThemeState(document.documentElement.classList.contains('dark'));
+
+    themeToggleBtn?.addEventListener('click', () => {
+        const nextIsDark = !document.documentElement.classList.contains('dark');
+        applyThemeState(nextIsDark);
+        try {
+            localStorage.setItem('theme', nextIsDark ? 'dark' : 'light');
+        } catch (e) {
+            // Ignore storage errors in restricted contexts
+        }
+    });
+
     // 1. Top Reading Scroll Progress Bar
     const progressBar = document.getElementById('scroll-progress');
     const updateScrollProgress = () => {
@@ -102,11 +125,11 @@ function initPortfolio() {
             if (scrollPosition >= top && scrollPosition < top + height) {
                 navLinks.forEach(link => {
                     if (link.getAttribute('href').endsWith('#' + id)) {
-                        link.classList.add('text-emerald-400', 'bg-zinc-900/90');
-                        link.classList.remove('text-zinc-400');
+                        link.classList.add('text-emerald-400', 'bg-zinc-200/80', 'dark:bg-zinc-900/90');
+                        link.classList.remove('text-zinc-600', 'dark:text-zinc-400');
                     } else {
-                        link.classList.remove('text-emerald-400', 'bg-zinc-900/90');
-                        link.classList.add('text-zinc-400');
+                        link.classList.remove('text-emerald-400', 'bg-zinc-200/80', 'dark:bg-zinc-900/90');
+                        link.classList.add('text-zinc-600', 'dark:text-zinc-400');
                     }
                 });
             }
